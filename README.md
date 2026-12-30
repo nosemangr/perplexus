@@ -139,6 +139,10 @@ Created while you play, on your computer only: `app/data/` (saved games and his 
 
 The server listens on 127.0.0.1 only, so other computers can't reach it. The game itself makes no internet connections.
 
+## Credits
+
+Created by Noseman. The code was written with Perplexity Computer and Grok Build.
+
 ## License
 
 Copyright (C) 2026 Noseman
