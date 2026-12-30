@@ -13,13 +13,18 @@ if errorlevel 1 (
   exit /b 1
 )
 
-netstat -ano | findstr /r /c:"127.0.0.1:8795 .*LISTENING" >nul
+"%NODE%" "app\port.cjs" check
+if errorlevel 2 goto open
 if errorlevel 1 (
-  start "Perplexus server - close this window to stop" "%NODE%" "app\server.cjs"
-  timeout /t 2 /nobreak >nul
-) else (
-  echo The Perplexus server is already running.
+  pause
+  exit /b 1
 )
+start "Perplexus server - close this window to stop" "%NODE%" "app\server.cjs"
 
-start "" "http://127.0.0.1:8795/"
+:open
+"%NODE%" "app\port.cjs" open
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
 endlocal

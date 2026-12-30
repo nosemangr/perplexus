@@ -2,7 +2,7 @@
 // Gives an AI agent the tools it needs to be Perplexus: a local model in Portable Computer, or any other agent with MCP. Stdio, Node built-ins only.
 'use strict';
 const http = require('node:http');
-const PORT = Number(process.env.PX_PORT) || 8795;
+const { port } = require('./port.cjs');      // read for every request, so a new number works without restarting the agent
 const M = require('./menu.js');
 const out = (m) => process.stdout.write(JSON.stringify(m) + '\n');
 const active = new Map();
@@ -13,7 +13,7 @@ const who = process.pid + '-' + Date.now().toString(36);
 function post(p, data, id) {
   return new Promise((ok, no) => {
     const b = Buffer.from(JSON.stringify({ ...data, who, v: V }));
-    const r = http.request({ host: '127.0.0.1', port: PORT, path: p, method: 'POST', agent: false, headers: { 'Content-Type': 'application/json', 'Content-Length': b.length } }, (s) => {
+    const r = http.request({ host: '127.0.0.1', port: port(), path: p, method: 'POST', agent: false, headers: { 'Content-Type': 'application/json', 'Content-Length': b.length } }, (s) => {
       const c = []; s.on('data', (x) => c.push(x)); s.on('error', no);
       s.on('end', () => { try { const v = JSON.parse(Buffer.concat(c).toString('utf8')); s.statusCode === 200 ? ok(v) : no(new Error(v.error || 'HTTP ' + s.statusCode)); } catch (e) { no(e); } });
     });
@@ -25,7 +25,7 @@ function post(p, data, id) {
 // an open line to the game: when this process ends, the line drops and the game knows he left
 (function link() {
   const b = JSON.stringify({ who }), again = () => { clearTimeout(link.t); link.t = setTimeout(link, 3000); };
-  const r = http.request({ host: '127.0.0.1', port: PORT, path: '/api/link', method: 'POST', agent: false, headers: { 'Content-Type': 'application/json', 'Content-Length': b.length } }, (s) => { s.resume(); s.on('close', again); });
+  const r = http.request({ host: '127.0.0.1', port: port(), path: '/api/link', method: 'POST', agent: false, headers: { 'Content-Type': 'application/json', 'Content-Length': b.length } }, (s) => { s.resume(); s.on('close', again); });
   r.on('error', again);
   r.end(b);
 })();

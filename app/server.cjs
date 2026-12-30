@@ -5,7 +5,7 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const { readPlan, say, str, num, arr, obj } = require('./plan.cjs');
 const M = require('./menu.js');
 const { clinicText, readReading } = require('./clinic.cjs');
-const APP = __dirname, ROOT = path.dirname(APP), PORT = Number(process.env.PX_PORT) || 8795;
+const APP = __dirname, ROOT = path.dirname(APP), PORT = require('./port.cjs').port();
 const DATA = path.join(APP, 'data'), SAVES = path.join(DATA, 'saves.json'), TEL = path.join(ROOT, 'telemetry');
 const asks = require('./asks.cjs')(path.join(DATA, 'questions.json'), () => readJson(SAVES, []));
 const RULES = fs.readFileSync(path.join(APP, 'perplexus.md'), 'utf8');
@@ -289,7 +289,7 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { if (!res.headersSent) json(res, { error: String(e.message || e) }, 500); else res.destroy(); }
 });
 server.requestTimeout = 0; server.headersTimeout = 60e3;
-server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is already in use. Perplexus may already be running.` : e.message); process.exit(1); });
+server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is already in use. Perplexus may already be running. If another program is using it, put a different number in port.txt.` : e.message); process.exit(1); });
 server.listen(PORT, '127.0.0.1', () => {
   const t = tidy();
   console.log(`Perplexus is running: http://127.0.0.1:${PORT}/\nThis window closes by itself after you close the game page.` + (t.done.length ? `\nCleaned up: ${t.done.join(', ')}` : ''));

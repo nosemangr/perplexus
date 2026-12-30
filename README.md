@@ -46,6 +46,8 @@ It was developed on Windows 11. The launcher is for Windows. On macOS or Linux, 
 1. Download this repository (Code, then Download ZIP) and unzip it anywhere, or clone it.
 2. Double-click `Start Perplexus.bat`. A small server window opens, then the game opens in your browser.
 
+   Windows may show a security warning the first time, because the file was downloaded. If it says "Windows protected your PC", click **More info**, then **Run anyway**. The launcher is a short text file, so you can open it in Notepad first and read what it does.
+
    On macOS or Linux, run this in the folder and open http://127.0.0.1:8795/
 
    ```
@@ -117,8 +119,16 @@ Good to know:
 | "Perplexus is not here" | Open a new chat in your agent and send the wake line. |
 | The agent has no `wait_for_turn` tool | Check the path in its MCP settings, then close the agent completely and open it again. |
 | He stops in the middle | Send the wake line in a new chat. He gets the same turn again. |
-| "Port 8795 is already in use" | The game is already running. Open http://127.0.0.1:8795/ |
+| "Port 8795 is not available" | Another program is using it. Press Enter to accept the number the launcher suggests, or type your own. See [Changing the port](#changing-the-port). |
 | You want to start from zero | Close the game and delete the `app/data` folder. |
+
+## Changing the port
+
+You normally don't need to. The game uses port 8795, and the launcher asks for another number only if a different program is already using that one.
+
+To change it yourself, close the game, open `port.txt`, replace the number with another one from 1024 to 65535, save it, and start the game again. The game and the AI connection both read this file, so there is nothing to change in your AI agent. If the file is missing or the number can't be used, the game uses 8795.
+
+Your browser keeps settings separately for each port, so you may need to enter your name and movement speed again. Saved games are not affected.
 
 ## What's in the folder
 
@@ -126,6 +136,8 @@ Good to know:
 | --- | --- |
 | `Start Perplexus.bat` | Starts the server and opens the game |
 | `Perplexus v1.html` | The game: graphics, sound, mazes, minions |
+| `port.txt` | The port number. See [Changing the port](#changing-the-port) |
+| `app/port.cjs` | Reads the port number and checks that it is free |
 | `app/server.cjs` | Local server. Serves the game and passes turns to Perplexus |
 | `app/bridge.cjs` | The MCP server your AI agent starts |
 | `app/perplexus.md` | Who Perplexus is and how he plays |
