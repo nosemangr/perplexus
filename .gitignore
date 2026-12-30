@@ -1,0 +1,8 @@
+app/data/
+app/node/
+telemetry/
+_backups/
+_submission/
+HANDOFF.md
+current_session_context/
+Microsoft/
